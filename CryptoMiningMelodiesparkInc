@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CryptoMiningMelodiesparkInc</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Telegram SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- ethers.js -->
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.10.0/dist/ethers.umd.min.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <h1>⛏️ CryptoMiningMelodiesparkInc</h1>
+  <p class="subtitle">Web3 Reward Simulation Platform</p>
+
+  <div class="card">
+    <button id="connect">🔗 Connect MetaMask</button>
+    <p id="wallet">Wallet: Not connected</p>
+  </div>
+
+  <div class="card">
+    <h2>📊 Dashboard</h2>
+    <p>Status: <span class="sim">Simulation (Off-Chain)</span></p>
+    <p class="reward">
+      ETH Rewards: <span id="reward">0.000000</span>
+    </p>
+  </div>
+
+  <div class="card">
+    <button id="withdraw">💰 Withdraw (User Approval)</button>
+    <p class="note">
+      MetaMask will open. You must approve.
+    </p>
+  </div>
+
+  <p class="footer">
+    No real mining • No custody • No private keys
+  </p>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
+
+
+body {
+  margin: 0;
+  background: #0d1117;
+  font-family: Arial, sans-serif;
+  color: #fff;
+}
+
+.container {
+  max-width: 420px;
+  margin: auto;
+  padding: 16px;
+}
+
+h1 {
+  text-align: center;
+}
+
+.subtitle {
+  text-align: center;
+  color: #9da7b3;
+  font-size: 14px;
+}
+
+.card {
+  background: #161b22;
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 14px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  border: none;
+  font-size: 16px;
+  background: #1f6feb;
+  color: white;
+  cursor: pointer;
+}
+
+.reward {
+  font-size: 18px;
+  margin-top: 8px;
+}
+
+.sim {
+  color: #f0b90b;
+}
+
+.note, .footer {
+  font-size: 12px;
+  color: #8b949e;
+  margin-top: 8px;
+  text-align: center;
+}
+
+
+const tg = window.Telegram.WebApp;
+tg.expand();
+tg.ready();
+
+let provider, signer;
+let reward = 0;
+
+const rewardEl = document.getElementById("reward");
+const walletEl = document.getElementById("wallet");
+
+setInterval(() => {
+  reward += 0.00001;
+  rewardEl.innerText = reward.toFixed(6);
+}, 1000);
+
+document.getElementById("connect").onclick = async () => {
+  if (!window.ethereum) {
+    alert("MetaMask required");
+    return;
+  }
+  provider = new ethers.BrowserProvider(window.ethereum);
+  signer = await provider.getSigner();
+  const addr = await signer.getAddress();
+  walletEl.innerText = `Wallet: ${addr.slice(0,6)}...${addr.slice(-4)}`;
+};
+
+document.getElementById("withdraw").onclick = async () => {
+  if (!signer) {
+    alert("Connect wallet first");
+    return;
+  }
+  try {
+    await signer.sendTransaction({
+      to: await signer.getAddress(),
+      value: ethers.parseEther("0")
+    });
+    reward = 0;
+    rewardEl.innerText = "0.000000";
+  } catch {
+    alert("Transaction cancelled");
+  }
+};
